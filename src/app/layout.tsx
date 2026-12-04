@@ -3,7 +3,7 @@
 import "./globals.css";
 import Header from "@/components/Header";
 import { StoreProvider } from "@/store";
-import { ThemeProvider } from "@/store/ThemeContext";
+import OrdersPausedGate from "@/components/OrdersPausedGate";
 import { Toaster } from "sonner";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
@@ -99,6 +99,7 @@ export default function RootLayout({
           <LazyMotion features={domAnimation} strict>
             <MotionConfig reducedMotion="user">
               <StoreProvider>
+                <OrdersPausedGate />
                   <Toaster
                     position="top-right"
                     theme="system"
@@ -169,6 +170,7 @@ export default function RootLayout({
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
             <StoreProvider>
+                <OrdersPausedGate />
                 <Toaster
                     position="top-right"
                     theme="system"

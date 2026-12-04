@@ -1,12 +1,14 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { ConfigService, CatalogConfig } from '@/lib/firestore-services';
+import { ConfigService, CatalogConfig, DEFAULT_CATALOG_CONFIG } from '@/lib/firestore-services';
 import { db } from '@/lib/firebase';
 
 interface CatalogConfigContextType {
   groupByCategory: boolean;
   setGroupByCategory: (value: boolean) => Promise<void>;
+  ordersPaused: boolean;
+  setOrdersPaused: (value: boolean) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -15,7 +17,7 @@ const CatalogConfigContext = createContext<CatalogConfigContextType | undefined>
 const isFirebaseReady = () => typeof window !== 'undefined' && db !== null;
 
 export function CatalogConfigProvider({ children }: { children: ReactNode }) {
-  const [config, setConfig] = useState<CatalogConfig>({ group_by_category: false });
+  const [config, setConfig] = useState<CatalogConfig>(DEFAULT_CATALOG_CONFIG);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadConfig = useCallback(async () => {
@@ -37,22 +39,27 @@ export function CatalogConfigProvider({ children }: { children: ReactNode }) {
     loadConfig();
   }, [loadConfig]);
 
-  const setGroupByCategory = async (value: boolean) => {
-    const newConfig = { ...config, group_by_category: value };
-    setConfig(newConfig);
+  const updateConfig = async (key: keyof CatalogConfig, value: boolean) => {
+    const previousValue = config[key];
+    setConfig(current => ({ ...current, [key]: value }));
     try {
-      await ConfigService.setCatalogConfig({ group_by_category: value });
+      await ConfigService.setCatalogConfig({ [key]: value });
     } catch {
-      // Revert on error
-      setConfig(config);
+      // Revert only this setting, preserving updates to other settings.
+      setConfig(current => ({ ...current, [key]: previousValue }));
     }
   };
+
+  const setGroupByCategory = (value: boolean) => updateConfig('group_by_category', value);
+  const setOrdersPaused = (value: boolean) => updateConfig('orders_paused', value);
 
   return (
     <CatalogConfigContext.Provider
       value={{
         groupByCategory: config.group_by_category,
         setGroupByCategory,
+        ordersPaused: config.orders_paused,
+        setOrdersPaused,
         isLoading,
       }}
     >

@@ -475,10 +475,12 @@ export const UserService = {
 const CONFIG_COLLECTION = 'config';
 
 export interface CatalogConfig {
+  orders_paused: boolean;
   group_by_category: boolean;
 }
 
-const DEFAULT_CATALOG_CONFIG: CatalogConfig = {
+export const DEFAULT_CATALOG_CONFIG: CatalogConfig = {
+  orders_paused: false,
   group_by_category: false,
 };
 

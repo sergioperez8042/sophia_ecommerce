@@ -3,7 +3,13 @@ import { db } from './firebase';
 
 export interface CatalogConfig {
   group_by_category: boolean;
+  orders_paused: boolean;
 }
+
+const DEFAULT_CATALOG_CONFIG: CatalogConfig = {
+  group_by_category: false,
+  orders_paused: false,
+};
 
 interface Product {
   id: string;
@@ -116,18 +122,18 @@ export async function getCategories(): Promise<Category[]> {
 export async function getCatalogConfig(): Promise<CatalogConfig> {
   if (!db) {
     console.error('[getCatalogConfig] Firestore not initialized (db is null).');
-    return { group_by_category: false };
+    return DEFAULT_CATALOG_CONFIG;
   }
 
   try {
     const docRef = doc(db, 'config', 'catalog');
     const snapshot = await getDoc(docRef);
     if (snapshot.exists()) {
-      return { group_by_category: false, ...snapshot.data() } as CatalogConfig;
+      return { ...DEFAULT_CATALOG_CONFIG, ...snapshot.data() } as CatalogConfig;
     }
-    return { group_by_category: false };
+    return DEFAULT_CATALOG_CONFIG;
   } catch (err) {
     console.error('[getCatalogConfig] Firestore query failed:', err);
-    return { group_by_category: false };
+    return DEFAULT_CATALOG_CONFIG;
   }
 }

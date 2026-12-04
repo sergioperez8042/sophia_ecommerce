@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/ui/admin-components';
 export default function AdminSetupPage() {
   const router = useRouter();
   const { isAdmin, isLoaded, isAuthenticated } = useAuth();
-  const { groupByCategory, setGroupByCategory, isLoading: configLoading } = useCatalogConfig();
+  const { groupByCategory, setGroupByCategory, ordersPaused, setOrdersPaused, isLoading: configLoading } = useCatalogConfig();
   const [savingConfig, setSavingConfig] = useState(false);
 
   useEffect(() => {
@@ -95,9 +95,30 @@ export default function AdminSetupPage() {
                     await setGroupByCategory(!groupByCategory);
                     setSavingConfig(false);
                   }}
-                  className={`relative w-11 h-6 rounded-full transition-colors disabled:opacity-50 ${groupByCategory ? 'bg-[#2E4A3A]' : 'bg-gray-300 dark:bg-gray-600'}`}
+                  className={`relative w-11 h-6 shrink-0 rounded-full transition-colors disabled:opacity-50 ${groupByCategory ? 'bg-[#2E4A3A]' : 'bg-gray-300 dark:bg-gray-600'}`}
                 >
                   <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${groupByCategory ? 'left-[22px]' : 'left-0.5'}`} />
+                </button>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">Pausar pedidos</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Muestra un aviso a pantalla completa en la tienda y no deja hacer pedidos</p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={ordersPaused}
+                  aria-label="Pausar pedidos"
+                  disabled={configLoading || savingConfig}
+                  onClick={async () => {
+                    setSavingConfig(true);
+                    await setOrdersPaused(!ordersPaused);
+                    setSavingConfig(false);
+                  }}
+                  className={`relative w-11 h-6 shrink-0 rounded-full transition-colors disabled:opacity-50 ${ordersPaused ? 'bg-amber-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+                >
+                  <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${ordersPaused ? 'left-[22px]' : 'left-0.5'}`} />
                 </button>
               </div>
             </div>

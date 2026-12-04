@@ -36,6 +36,7 @@ jest.mock('firebase/firestore', () => ({
 }));
 
 jest.mock('@/lib/firestore-services', () => ({
+  DEFAULT_CATALOG_CONFIG: { group_by_category: false, orders_paused: false },
   ProductService: {
     getAll: jest.fn().mockResolvedValue([]),
     create: jest.fn(),
